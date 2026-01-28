@@ -37,22 +37,27 @@ class TestDatabaseLoader:
     @patch('pandas.DataFrame.to_sql')
     def test_load_to_database(self, mock_to_sql, mock_create_engine):
         """Test loading DataFrame to database"""
+        # Create a proper mock engine with inspect support
         mock_engine = Mock()
-        mock_create_engine.return_value = mock_engine
+        mock_inspector = Mock()
+        mock_inspector.get_schema_names.return_value = ['public']
 
-        df = pd.DataFrame({
-            'id': [1, 2, 3],
-            'name': ['A', 'B', 'C']
-        })
+        # Patch inspect to return our mock inspector
+        with patch('load.inspect', return_value=mock_inspector):
+            loader = DatabaseLoader(
+                connection_string="postgresql://user:pass@localhost/db"
+            )
+            loader.engine = mock_engine
 
-        loader = DatabaseLoader(
-            connection_string="postgresql://user:pass@localhost/db"
-        )
+            df = pd.DataFrame({
+                'id': [1, 2, 3],
+                'name': ['A', 'B', 'C']
+            })
 
-        result = loader.load(df, table_name='test_table')
+            result = loader.load(df, table_name='test_table')
 
-        assert result == 3
-        mock_to_sql.assert_called_once()
+            assert result == 3
+            mock_to_sql.assert_called_once()
 
     @patch('load.create_engine')
     def test_create_table_from_df(self, mock_create_engine):
@@ -215,7 +220,8 @@ class TestS3Loader:
         loader = S3Loader(bucket_name='test-bucket')
         result = loader.load_csv(df, key='data/test.csv')
 
-        assert result == 's3://test-bucket/data/test.csv'
+        # Compression adds .gz to the filename
+        assert result == 's3://test-bucket/data/test.csv.gz'
 
 
 class TestConvenienceFunctions:

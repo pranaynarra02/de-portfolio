@@ -6,6 +6,7 @@ import pandas as pd
 from unittest.mock import Mock, patch, MagicMock
 import sys
 import os
+from pathlib import Path
 
 # Add scripts to path
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'scripts'))
@@ -103,8 +104,10 @@ class TestCSVExtractor:
             "name": ["A", "B", "C"]
         })
 
-        extractor = CSVExtractor(base_path="/data")
-        result = extractor.extract(filename="test.csv")
+        # Mock Path.exists() to return True
+        with patch.object(Path, 'exists', return_value=True):
+            extractor = CSVExtractor(base_path="/data")
+            result = extractor.extract(filename="test.csv")
 
         assert len(result) == 3
         mock_read_csv.assert_called_once()

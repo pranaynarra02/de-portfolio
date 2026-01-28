@@ -17,6 +17,8 @@ from sqlalchemy.types import TypeDecorator
 import logging
 from pathlib import Path
 import boto3
+import io
+import gzip
 from io import StringIO
 
 logging.basicConfig(level=logging.INFO)
