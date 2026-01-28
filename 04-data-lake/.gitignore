@@ -1,0 +1,31 @@
+# Terraform
+*.tfstate
+*.tfstate.*
+.terraform/
+.terraform.lock.hcl
+tfplan
+crash.log
+
+# Python
+__pycache__/
+*.py[cod]
+*.so
+venv/
+env/
+
+# AWS
+.aws/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# Logs
+*.log
+
+# Environment
+.env
+
+# OS
+.DS_Store

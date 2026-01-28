@@ -1,0 +1,68 @@
+# dbt Profile Configuration
+# Copy this file to ~/.dbt/profiles.yml or create a symlink
+
+data_warehouse:
+  target: dev  # Change to 'prod' for production
+  outputs:
+    # Development Environment
+    dev:
+      type: postgres
+      host: localhost
+      port: 5433
+      user: admin
+      pass: admin
+      dbname: sales_dw
+      schema: dbt_dev
+      threads: 4
+      keepalives_idle: 0
+      connect_timeout: 10
+
+    # Production Environment
+    prod:
+      type: postgres
+      host: ${WAREHOUSE_HOST}
+      port: ${WAREHOUSE_PORT}
+      user: ${WAREHOUSE_USER}
+      pass: ${WAREHOUSE_PASSWORD}
+      dbname: ${WAREHOUSE_DATABASE}
+      schema: dbt_prod
+      threads: 8
+      keepalives_idle: 0
+      connect_timeout: 10
+
+    # Snowflake Configuration (alternative)
+    snowflake_dev:
+      type: snowflake
+      account: ${SNOWFLAKE_ACCOUNT}
+      user: ${SNOWFLAKE_USER}
+      password: ${SNOWFLAKE_PASSWORD}
+      role: ${SNOWFLAKE_ROLE}
+      database: ${SNOWFLAKE_DATABASE}
+      warehouse: ${SNOWFLAKE_WAREHOUSE}
+      schema: dbt_dev
+      threads: 4
+      query_tag: dbt_{{ env_var('DBT_ENV_USER') }}
+
+    # BigQuery Configuration (alternative)
+    bigquery_dev:
+      type: bigquery
+      method: oauth
+      project: ${GCP_PROJECT}
+      dataset: dbt_dev
+      threads: 4
+      timeout_seconds: 300
+      location: US
+
+# Additional profiles for other warehouses
+sales_analytics:
+  target: dev
+  outputs:
+    dev:
+      type: postgres
+      host: localhost
+      port: 5433
+      user: admin
+      pass: admin
+      dbname: sales_dw
+      schema: analytics
+      threads: 4

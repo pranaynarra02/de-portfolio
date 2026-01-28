@@ -1,0 +1,75 @@
+# Kafka Topic Configuration
+# Define topics for the streaming pipeline
+
+topics:
+  # Input topics
+  web_events:
+    partitions: 3
+    replication_factor: 1
+    retention_ms: 604800000  # 7 days
+    config:
+      cleanup.policy: delete
+      compression.type: snappy
+      max.message.bytes: 1048576
+
+  transactions:
+    partitions: 3
+    replication_factor: 1
+    retention_ms: 2592000000  # 30 days
+    config:
+      cleanup.policy: delete
+      compression.type: snappy
+      min.insync.replicas: 1
+
+  iot_sensors:
+    partitions: 6
+    replication_factor: 1
+    retention_ms: 86400000  # 1 day
+    config:
+      cleanup.policy: delete
+      compression.type: lz4
+      retention.bytes: 1073741824  # 1GB
+
+  logs:
+    partitions: 6
+    replication_factor: 1
+    retention_ms: 604800000  # 7 days
+    config:
+      cleanup.policy: delete
+      compression.type: zstd
+
+  # Output topics
+  alerts:
+    partitions: 1
+    replication_factor: 1
+    retention_ms: 86400000  # 1 day
+    config:
+      cleanup.policy: delete
+      compression.type: snappy
+      min.insync.replicas: 1
+
+  aggregated_metrics:
+    partitions: 3
+    replication_factor: 1
+    retention_ms: 2592000000  # 30 days
+    config:
+      cleanup.policy: delete
+      compression.type: snappy
+
+  # Intermediate topics (for stateful operations)
+  user_sessions:
+    partitions: 3
+    replication_factor: 1
+    retention_ms: 86400000  # 1 day
+    config:
+      cleanup.policy: delete
+      compression.type: snappy
+      compact: true
+
+  product_recommendations:
+    partitions: 3
+    replication_factor: 1
+    retention_ms: 604800000  # 7 days
+    config:
+      cleanup.policy: delete
+      compression.type: snappy

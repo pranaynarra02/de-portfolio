@@ -1,0 +1,21 @@
+country_code,country_name,region,continent
+US,United States,North America,Americas
+CA,Canada,North America,Americas
+MX,Mexico,North America,Americas
+GB,United Kingdom,Europe,Europe
+FR,France,Europe,Europe
+DE,Germany,Europe,Europe
+IT,Italy,Europe,Europe
+ES,Spain,Europe,Europe
+JP,Japan,Asia,Asia
+CN,China,Asia,Asia
+IN,India,Asia,Asia
+KR,South Korea,Asia,Asia
+AU,Australia,Oceania,Oceania
+NZ,New Zealand,Oceania,Oceania
+BR,Brazil,South America,Americas
+AR,Argentina,South America,Americas
+ZA,South Africa,Africa,Africa
+EG,Egypt,Africa,Africa
+AE,United Arab Emirates,Middle East,Asia
+SG,Singapore,Southeast Asia,Asia

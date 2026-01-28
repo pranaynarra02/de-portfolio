@@ -1,0 +1,234 @@
+# ============================================================================
+# Docker Compose for ETL Pipeline
+# ============================================================================
+version: '3.8'
+
+services:
+  # PostgreSQL - Source Database
+  postgres-source:
+    image: postgres:15-alpine
+    container_name: etl_postgres_source
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: admin
+      POSTGRES_DB: sales_source
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_source_data:/var/lib/postgresql/data
+      - ./sql/source_schema.sql:/docker-entrypoint-initdb.d/01_schema.sql
+      - ./sql/source_data.sql:/docker-entrypoint-initdb.d/02_data.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U admin"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - etl_network
+
+  # PostgreSQL - Data Warehouse
+  postgres-warehouse:
+    image: postgres:15-alpine
+    container_name: etl_postgres_warehouse
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: admin
+      POSTGRES_DB: sales_dw
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_warehouse_data:/var/lib/postgresql/data
+      - ./sql/schema.sql:/docker-entrypoint-initdb.d/01_schema.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U admin"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - etl_network
+
+  # Redis for Airflow caching
+  redis:
+    image: redis:7-alpine
+    container_name: etl_redis
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - etl_network
+
+  # PostgreSQL for Airflow metadata
+  postgres-airflow:
+    image: postgres:15-alpine
+    container_name: etl_postgres_airflow
+    environment:
+      POSTGRES_USER: airflow
+      POSTGRES_PASSWORD: airflow
+      POSTGRES_DB: airflow
+    ports:
+      - "5434:5432"
+    volumes:
+      - postgres_airflow_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U airflow"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - etl_network
+
+  # Airflow Webserver
+  airflow-webserver:
+    build:
+      context: .
+      target: production
+    container_name: etl_airflow_webserver
+    command: >
+      bash -c "
+        airflow db migrate &&
+        airflow users create
+          --username admin
+          --password admin
+          --role Admin
+          --email admin@example.com
+          || true &&
+        airflow webserver
+      "
+    environment:
+      AIRFLOW__CORE__DAGS_FOLDER: /opt/airflow/dags
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@postgres-airflow:5432/airflow
+      AIRFLOW__CORE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@postgres-airflow:5432/airflow
+      AIRFLOW__CELERY__BROKER_URL: redis://redis:6379/0
+      AIRFLOW__CELERY__RESULT_BACKEND: db+postgresql://airflow:airflow@postgres-airflow:5432/airflow
+      AIRFLOW__WEBSERVER__WORKERS: 2
+      AIRFLOW_CONN_SOURCE_DB: postgresql://admin:admin@postgres-source:5432/sales_source
+      AIRFLOW_CONN_WAREHOUSE_DB: postgresql://admin:admin@postgres-warehouse:5432/sales_dw
+      AIRFLOW__LOGGING__REMOTE_LOGGING: "False"
+      AIRFLOW__LOGGING__REMOTE_BASE_LOG_FOLDER: /opt/airflow/logs
+    volumes:
+      - ./dags:/opt/airflow/dags
+      - ./scripts:/opt/airflow/scripts
+      - ./data:/opt/airflow/data
+      - airflow_logs:/opt/airflow/logs
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres-airflow:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    networks:
+      - etl_network
+
+  # Airflow Scheduler
+  airflow-scheduler:
+    build:
+      context: .
+      target: production
+    container_name: etl_airflow_scheduler
+    command: >
+      bash -c "
+        airflow db migrate &&
+        airflow scheduler
+      "
+    environment:
+      AIRFLOW__CORE__DAGS_FOLDER: /opt/airflow/dags
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@postgres-airflow:5432/airflow
+      AIRFLOW__CORE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@postgres-airflow:5432/airflow
+      AIRFLOW__CELERY__BROKER_URL: redis://redis:6379/0
+      AIRFLOW__CELERY__RESULT_BACKEND: db+postgresql://airflow:airflow@postgres-airflow:5432/airflow
+      AIRFLOW_CONN_SOURCE_DB: postgresql://admin:admin@postgres-source:5432/sales_source
+      AIRFLOW_CONN_WAREHOUSE_DB: postgresql://admin:admin@postgres-warehouse:5432/sales_dw
+    volumes:
+      - ./dags:/opt/airflow/dags
+      - ./scripts:/opt/airflow/scripts
+      - ./data:/opt/airflow/data
+      - airflow_logs:/opt/airflow/logs
+    depends_on:
+      postgres-airflow:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      airflow-webserver:
+        condition: service_healthy
+    networks:
+      - etl_network
+
+  # PgAdmin for database management
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: etl_pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@example.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+      PGADMIN_CONFIG_SERVER_MODE: "False"
+    ports:
+      - "5050:80"
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+    depends_on:
+      - postgres-source
+      - postgres-warehouse
+    networks:
+      - etl_network
+
+  # Jupyter Lab for development
+  jupyter:
+    image: jupyter/scipy-notebook:latest
+    container_name: etl_jupyter
+    command: >
+      bash -c "
+        pip install pandas sqlalchemy psycopg2-binary &&
+        jupyter lab
+          --ip=0.0.0.0
+          --port=8888
+          --no-browser
+          --allow-root
+          --NotebookApp.token=''
+          --NotebookApp.password=''
+      "
+    environment:
+      JUPYTER_ENABLE_LAB: "yes"
+    ports:
+      - "8888:8888"
+    volumes:
+      - .:/home/jovyan/work
+      - jupyter_data:/home/jovyan
+    networks:
+      - etl_network
+
+  # Mock Sales API
+  sales-api:
+    image: mockserver/mockserver:mockserver-5.15.0
+    container_name: etl_sales_api
+    command: -logLevel INFO -serverPort 1080
+    ports:
+      - "1080:1080"
+    volumes:
+      - ./mock_api:/mock_config
+    networks:
+      - etl_network
+
+volumes:
+  postgres_source_data:
+  postgres_warehouse_data:
+  postgres_airflow_data:
+  airflow_logs:
+  pgadmin_data:
+  jupyter_data:
+
+networks:
+  etl_network:
+    driver: bridge

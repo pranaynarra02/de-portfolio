@@ -1,0 +1,75 @@
+# Custom schema tests for data_warehouse
+
+version: 2
+
+models:
+  - name: fct_orders
+    tests:
+      - dbt_expectations.expect_table_row_count_to_equal_other_table:
+          other_table_name: "{{ ref('stg_orders') }}"
+      - dbt_expectations.expect_column_values_to_not_be_null:
+          column_list: ["order_line_id", "order_id", "customer_id"]
+
+    columns:
+      - name: revenue
+        tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 0
+          - dbt_expectations.expect_column_quantile_values_to_be_between:
+              quantile: .99
+              min_value: 0
+              max_value: 10000
+
+      - name: order_date
+        tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: "2020-01-01"
+              max_value: "2025-12-31"
+
+  - name: dim_customers
+    tests:
+      - dbt_expectations.expect_column_values_to_be_unique:
+          column_list: ["customer_key"]
+      - dbt_expectations.expect_column_values_to_not_be_null:
+          column_list: ["customer_id", "customer_name"]
+
+    columns:
+      - name: total_revenue
+        tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 0
+
+      - name: email
+        tests:
+          - dbt_expectations.expect_column_values_to_match_regex:
+              regex: "^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$"
+
+  - name: fct_revenue_summary
+    tests:
+      - dbt_expectations.expect_table_row_count_to_equal_other_table:
+          other_table_name: "{{ ref('fct_orders') }}"
+
+    columns:
+      - name: gross_revenue
+        tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 0
+
+      - name: net_revenue
+        tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 0
+
+  - name: int_customer_metrics
+    columns:
+      - name: rfm_score
+        tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 0
+              max_value: 15
+
+      - name: recency_score
+        tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 1
+              max_value: 5

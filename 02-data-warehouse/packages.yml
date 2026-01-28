@@ -1,0 +1,24 @@
+packages:
+  # dbt Utilities - Essential helper macros and tests
+  - package: dbt-labs/dbt_utils
+    version: 1.1.1
+
+  # dbt Expectations - Port of Great Expectations to dbt
+  - package: calogica/dbt_expectations
+    version: 0.9.0
+
+  # dbt Date - Date manipulation macros
+  - package: calogica/dbt_date
+    version: 0.7.2
+
+  # dbt Audit - Additional data quality tests
+  - package: dbt-labs/dbt-audit-helper
+    version: 0.5.0
+
+  # Snowflake Utils (if using Snowflake)
+  # - package: brooklyn-data/dbt_snowflake_utils
+  #   version: 0.4.0
+
+  # Codegen - Generate models from existing tables
+  - package: dbt-labs/codegen
+    version: 0.9.0

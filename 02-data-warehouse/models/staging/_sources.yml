@@ -1,0 +1,101 @@
+version: 2
+
+sources:
+  # Raw sales data from source database
+  - name: raw
+    database: sales_source
+    schema: public
+    tables:
+      - name: orders
+        description: "Raw order transactions from the source system"
+        columns:
+          - name: order_id
+            description: "Unique identifier for the order"
+            tests:
+              - unique
+              - not_null
+          - name: customer_id
+            description: "Foreign key to customers table"
+            tests:
+              - not_null
+          - name: order_date
+            description: "Date when the order was placed"
+            tests:
+              - not_null
+          - name: quantity
+            description: "Quantity of products ordered"
+            tests:
+              - not_null
+          - name: unit_price
+            description: "Unit price of the product"
+          - name: discount
+            description: "Discount percentage applied"
+
+      - name: customers
+        description: "Raw customer data from the source system"
+        columns:
+          - name: customer_id
+            description: "Unique identifier for the customer"
+            tests:
+              - unique
+              - not_null
+          - name: customer_name
+            description: "Full name of the customer"
+          - name: email
+            description: "Customer email address"
+          - name: country
+            description: "Customer country"
+          - name: city
+            description: "Customer city"
+
+      - name: products
+        description: "Raw product data from the source system"
+        columns:
+          - name: product_id
+            description: "Unique identifier for the product"
+            tests:
+              - unique
+              - not_null
+          - name: product_name
+            description: "Name of the product"
+          - name: category
+            description: "Product category"
+          - name: brand
+            description: "Product brand"
+          - name: unit_price
+            description: "Standard unit price"
+
+  # Staging tables from ETL process
+  - name: staging
+    database: sales_dw
+    schema: staging
+    tables:
+      - name: stg_sales_transactions
+        description: "Sales transactions loaded by ETL pipeline"
+        freshness:
+          warn_after: {count: 24, period: hour}
+          error_after: {count: 48, period: hour}
+        loaded_at_field: created_at
+        columns:
+          - name: transaction_id
+            tests:
+              - unique
+          - name: order_date
+            tests:
+              - not_null
+
+      - name: stg_customers
+        description: "Customer dimension from ETL"
+        columns:
+          - name: customer_id
+            tests:
+              - unique
+              - not_null
+
+      - name: stg_products
+        description: "Product dimension from ETL"
+        columns:
+          - name: product_id
+            tests:
+              - unique
+              - not_null

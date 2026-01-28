@@ -1,0 +1,96 @@
+name: 'data_warehouse'
+version: '1.0.0'
+config-version: 2
+
+# Profile configuration
+profile: 'data_warehouse'
+
+# Model paths
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+analysis-paths: ["analyses"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+
+target-path: "target"
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+# Models configuration
+models:
+  data_warehouse:
+    # Staging models
+    staging:
+      +materialized: view
+      +schema: stg
+
+    # Intermediate models
+    intermediate:
+      +materialized: table
+      +schema: int
+
+    # Marts models
+    marts:
+      core:
+        +materialized: table
+        +schema: core
+      finance:
+        +materialized: table
+        +schema: finance
+      marketing:
+        +materialized: table
+        +schema: marketing
+      product:
+        +materialized: table
+        +schema: product
+
+# Seeds configuration
+seeds:
+  data_warehouse:
+    +schema: seeds
+
+# Snapshots configuration
+snapshots:
+  data_warehouse:
+    +schema: snapshots
+    +target_schema: snapshots
+
+# Tests configuration
+tests:
+  data_warehouse:
+    +schema: tests
+
+# On-run-start and on-run-end hooks
+on-run-start:
+  - "{{ create_audit_tables() }}"
+  - "{{ logging.log_model_run_event('start') }}"
+
+on-run-end:
+  - "{{ grant_select_on_schemas() }}"
+  - "{{ logging.log_model_run_event('end') }}"
+
+# Query/comment formatting
+quoting:
+  database: true
+  schema: true
+  identifier: true
+
+# Variable definitions
+vars:
+  # Currency configuration
+  base_currency: USD
+
+  # Date configuration
+  start_date: '2020-01-01'
+  end_date: '2025-12-31'
+
+  # Business logic
+  vip_threshold: 10000
+  high_value_threshold: 5000
+
+# Clean project
+clean-targets:
+  - "dbt_packages"
+  - "target"

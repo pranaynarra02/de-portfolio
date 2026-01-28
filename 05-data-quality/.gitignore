@@ -1,0 +1,29 @@
+# Great Expectations
+great_expectations/uncommitted/
+great_expectations/.ge_store_files/
+great_expectations/plugins/
+*.log
+
+# Python
+__pycache__/
+*.py[cod]
+*.so
+venv/
+env/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# Environment
+.env
+
+# OS
+.DS_Store
+
+# Data
+*.csv
+*.parquet
+*.json
+!expectations/*.json

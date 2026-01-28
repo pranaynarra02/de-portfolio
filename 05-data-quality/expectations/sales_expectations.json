@@ -1,0 +1,282 @@
+{
+  "meta": {
+    "great_expectations_version": "0.18.0",
+    "ge_cloud_id": null,
+    "expectation_suite_name": "sales_expectations"
+  },
+  "expectations": [
+    {
+      "expectation_type": "expect_table_row_count_to_be_between",
+      "kwargs": {
+        "min_value": 1,
+        "max_value": 1000000
+      },
+      "meta": {
+        "description": "Table should have between 1 and 1M rows"
+      }
+    },
+    {
+      "expectation_type": "expect_table_column_count_to_equal",
+      "kwargs": {
+        "value": 12
+      },
+      "meta": {
+        "description": "Table should have exactly 12 columns"
+      }
+    },
+    {
+      "expectation_type": "expect_table_columns_to_match_ordered_list",
+      "kwargs": {
+        "column_list": [
+          "order_id",
+          "customer_id",
+          "product_id",
+          "order_date",
+          "ship_date",
+          "quantity",
+          "unit_price",
+          "discount",
+          "revenue",
+          "store_id",
+          "created_at",
+          "updated_at"
+        ]
+      },
+      "meta": {
+        "description": "Columns should match expected order"
+      }
+    },
+    {
+      "expectation_type": "expect_column_to_exist",
+      "kwargs": {
+        "column": "order_id"
+      }
+    },
+    {
+      "expectation_type": "expect_column_to_exist",
+      "kwargs": {
+        "column": "customer_id"
+      }
+    },
+    {
+      "expectation_type": "expect_column_to_exist",
+      "kwargs": {
+        "column": "product_id"
+      }
+    },
+    {
+      "expectation_type": "expect_column_to_exist",
+      "kwargs": {
+        "column": "revenue"
+      }
+    },
+    {
+      "expectation_type": "expect_column_values_to_not_be_null",
+      "kwargs": {
+        "column": "order_id"
+      },
+      "meta": {
+        "description": "Order ID should never be null"
+      }
+    },
+    {
+      "expectation_type": "expect_column_values_to_not_be_null",
+      "kwargs": {
+        "column": "customer_id"
+      },
+      "meta": {
+        "description": "Customer ID should never be null"
+      }
+    },
+    {
+      "expectation_type": "expect_column_values_to_not_be_null",
+      "kwargs": {
+        "column": "revenue"
+      },
+      "meta": {
+        "description": "Revenue should never be null"
+      }
+    },
+    {
+      "expectation_type": "expect_column_values_to_be_unique",
+      "kwargs": {
+        "column": "order_id"
+      },
+      "meta": {
+        "description": "Order ID should be unique"
+      }
+    },
+    {
+      "expectation_type": "expect_column_values_to_be_of_type",
+      "kwargs": {
+        "column": "order_id",
+        "type_": "VARCHAR"
+      }
+    },
+    {
+      "expectation_type": "expect_column_values_to_be_of_type",
+      "kwargs": {
+        "column": "revenue",
+        "type_": "FLOAT"
+      }
+    },
+    {
+      "expectation_type": "expect_column_values_to_be_between",
+      "kwargs": {
+        "column": "quantity",
+        "min_value": 1,
+        "max_value": 100
+      },
+      "meta": {
+        "description": "Quantity should be between 1 and 100"
+      }
+    },
+    {
+      "expectation_type": "expect_column_values_to_be_between",
+      "kwargs": {
+        "column": "unit_price",
+        "min_value": 0,
+        "max_value": 10000
+      },
+      "meta": {
+        "description": "Unit price should be between 0 and 10000"
+      }
+    },
+    {
+      "expectation_type": "expect_column_values_to_be_between",
+      "kwargs": {
+        "column": "discount",
+        "min_value": 0,
+        "max_value": 100
+      },
+      "meta": {
+        "description": "Discount should be between 0% and 100%"
+      }
+    },
+    {
+      "expectation_type": "expect_column_values_to_be_between",
+      "kwargs": {
+        "column": "revenue",
+        "min_value": 0
+      },
+      "meta": {
+        "description": "Revenue should be non-negative"
+      }
+    },
+    {
+      "expectation_type": "expect_column_values_to_match_regex",
+      "kwargs": {
+        "column": "order_id",
+        "regex": "^ORD[0-9]+$"
+      },
+      "meta": {
+        "description": "Order ID should match pattern ORD###"
+      }
+    },
+    {
+      "expectation_type": "expect_column_values_to_match_regex",
+      "kwargs": {
+        "column": "customer_id",
+        "regex": "^CUST[0-9]+$"
+      },
+      "meta": {
+        "description": "Customer ID should match pattern CUST###"
+      }
+    },
+    {
+      "expectation_type": "expect_column_values_to_be_in_set",
+      "kwargs": {
+        "column": "store_id",
+        "value_set": ["STORE001", "STORE002", "STORE003", "STORE004", "STORE005", "STORE006", "STORE007", "STORE008"]
+      },
+      "meta": {
+        "description": "Store ID should be in valid set"
+      }
+    },
+    {
+      "expectation_type": "expect_column_values_to_not_match_regex",
+      "kwargs": {
+        "column": "email",
+        "regex": "^\\s*$",
+        "mostly": 0.99
+      },
+      "meta": {
+        "description": "Email should not be blank (99%+)"
+      }
+    },
+    {
+      "expectation_type": "expect_column_values_to_match_regex_pattern",
+      "kwargs": {
+        "column": "email",
+        "regex_pattern": "^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$",
+        "mostly": 0.95
+      },
+      "meta": {
+        "description": "Email should be valid format (95%+)"
+      }
+    },
+    {
+      "expectation_type": "expect_column_values_to_be_increasing",
+      "kwargs": {
+        "column": "order_date",
+        "strict": false
+      },
+      "meta": {
+        "description": "Order dates should be sorted (non-strict)"
+      }
+    },
+    {
+      "expectation_type": "expect_column_pair_values_a_to_be_greater_than_b",
+      "kwargs": {
+        "column_a": "ship_date",
+        "column_b": "order_date",
+        "or_equal": true,
+        "ignore_row_if": "either_value_is_missing"
+      },
+      "meta": {
+        "description": "Ship date should be >= order date"
+      }
+    },
+    {
+      "expectation_type": "expect_column_values_to_be_dateutil_parseable",
+      "kwargs": {
+        "column": "order_date"
+      }
+    },
+    {
+      "expectation_type": "expect_column_values_to_be_dateutil_parseable",
+      "kwargs": {
+        "column": "ship_date"
+      }
+    },
+    {
+      "expectation_type": "expect_column_values_to_be_decreasing",
+      "kwargs": {
+        "column": "updated_at",
+        "strict": false
+      }
+    },
+    {
+      "expectation_type": "expect_column_proportion_of_unique_values_to_be_between",
+      "kwargs": {
+        "column": "customer_id",
+        "min_value": 0.01,
+        "max_value": 1.0
+      },
+      "meta": {
+        "description": "At least 1% of customers should be unique"
+      }
+    },
+    {
+      "expectation_type": "expect_column_values_to_not_be_in_set",
+      "kwargs": {
+        "column": "status",
+        "value_set": ["UNKNOWN", "NULL", ""]
+      },
+      "meta": {
+        "description": "Status should not be unknown or null values"
+      }
+    }
+  ],
+  "data_asset_type": "Dataset"
+}

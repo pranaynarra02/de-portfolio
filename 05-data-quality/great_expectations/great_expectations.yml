@@ -1,0 +1,214 @@
+# Great Expectations Configuration
+# https://docs.greatexpectations.io/docs/guides/validation/define_a_data_connector
+
+config_version: 2.0
+
+# Datasources configuration
+datasources: {}
+
+# Stores configuration (where to save expectations, validation results, etc.)
+stores:
+  # Local filesystem store for expectations
+  expectations_store_name:
+    class_name: ExpectationsStore
+    store_backend:
+      class_name: TupleFilesystemStoreBackend
+      base_directory: expectations/
+
+  # Local filesystem store for validation results
+  validations_store_name:
+    class_name: ValidationsStore
+    store_backend:
+      class_name: TupleFilesystemStoreBackend
+      base_directory: uncommitted/validations/
+
+  # Local filesystem store for evaluation parameters
+  evaluation_parameter_store_name:
+    class_name: EvaluationParameterStore
+
+# Expectations suite management (how to organize expectation suites)
+expectations_store_name: expectations_store
+validations_store_name: validations_store
+evaluation_parameter_store_name: evaluation_parameter_store_name
+
+# Data Docs sites (where to view documentation)
+data_docs_sites:
+  # Local data docs site
+  local_site:
+    class_name: SiteBuilder
+    store_backend:
+      class_name: TupleFilesystemStoreBackend
+      base_directory: uncommitted/data_docs/local_site/
+
+  # Optional: S3-backed data docs site for production
+  # s3_site:
+  #   class_name: SiteBuilder
+  #   store_backend:
+  #     class_name: TupleS3StoreBackend
+  #     bucket: your-data-docs-bucket
+
+# Checkpoints configuration
+# Checkpoints are reusable validation configurations
+checkpoints:
+
+  # Sales data checkpoint
+  sales_checkpoint:
+    config_version: 2.0
+    class_name: SimpleCheckpoint
+    run_name_template: "%Y%m%d-%H%M%S-sales"
+
+  # Customer data checkpoint
+  customer_checkpoint:
+    config_version: 2.0
+    class_name: SimpleCheckpoint
+    run_name_template: "%Y%m%d-%H%M%S-customers"
+
+  # Products data checkpoint
+  product_checkpoint:
+    config_version: 2.0
+    class_name: SimpleCheckpoint
+    run_name_template: "%Y%m%D-%H%M%S-products"
+
+# Validation Operators (advanced multi-batch validation)
+validation_operators:
+  # Action list operator for common validation actions
+  alert_operator:
+    class_name: ValidationActionListValidationOperator
+    action_list:
+      - name: store_validation_result
+        action:
+          class_name: StoreValidationResultAction
+      - name: send_slack_notification
+        action:
+          class_name: SlackNotificationAction
+          slack_webhook: ${SLACK_WEBHOOK_URL}
+      - name: send_email_notification
+        action:
+          class_name: EmailNotificationAction
+          recipient: ${ALERT_EMAIL}
+
+# Performance configuration
+performance_site_name: local_site
+
+# Metadata store
+metadata_stores:
+  # Local metadata store for tracking expectations and validations
+  my_metadata_store:
+    class_name: TupleFilesystemStoreBackend
+    base_directory: uncommitted/metadata/
+
+# Anonymous usage statistics (disable for production)
+anonymous_usage_statistics:
+  enabled: false
+
+# Jupyter notebook configuration
+jupyter:
+  # Enable/disable GE widgets in Jupyter
+  enable_notebook_auto_save: true
+
+  # Default theme for data docs
+  datasource_visualization:
+    enabled: true
+    preset: "banded_table"
+
+  # Profile view of data frame in notebooks
+  kanji_scale_factor: 1.0
+
+  # Profiling configuration
+  expectation_explorer:
+    controls:
+      # Whether to show code in data docs
+      show_code: true
+      # Whether to show column types in data docs
+      show_column_types: true
+
+  # Validation bar chart styling
+  expectation_suite_name_color_palette:
+    successful: "#008000"
+    unsuccessful: "#FF0000"
+    unspecified: "#808080"
+
+# Notifications (for integrations)
+# Configure webhook, email, or other notification services
+notifications:
+  # Slack notifications (requires SLACK_WEBHOOK_URL environment variable)
+  slack:
+    webhook_url: ${SLACK_WEBHOOK_URL}
+
+  # Email notifications (requires SMTP configuration)
+  email:
+    smtp_address: smtp.gmail.com
+    smtp_port: 587
+    sender_email: ${SENDER_EMAIL}
+    sender_password: ${SENDER_PASSWORD}
+    receiver_email: ${ALERT_EMAIL}
+
+# Profiling configuration
+# Controls how data profiling is performed
+profiling:
+  # For DataFrame profiling
+  pandas:
+    # Number of rows to profile
+    max_sample_rows: 10000
+
+    # Whether to calculate all numeric column statistics
+    include_numeric_stats: true
+
+    # Whether to calculate all categorical column statistics
+    include_categorical_stats: true
+
+    # Whether to calculate all datetime column statistics
+    include_datetime_stats: true
+
+  # For SQL profiling
+  sql:
+    # Sample size for SQL data profiling
+    sample_size: 10000
+
+# Validation configuration
+validation:
+  # Default validation timeout (seconds)
+  default_timeout: 300
+
+  # Number of sample values to show in docs
+  sample_values_count: 5
+
+  # Whether to evaluate columns marked as "ignored"
+  evaluate_ignored_columns: false
+
+# Project metadata (shown in data docs)
+config_variables_file_path: uncommitted/config_variables.yml
+
+# Store backend defaults (applies to all file-based stores)
+stores_backend_defaults:
+  class_name: TupleFilesystemStoreBackend
+  base_directory: uncommitted/
+
+# Logging configuration
+logging_config:
+  version: 1
+  disable_existing_loggers: false
+  formatters:
+    standard:
+      class: logging.Formatter
+      format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  handlers:
+    console:
+      class: logging.StreamHandler
+      level: INFO
+      formatter: standard
+      stream: ext://sys.stdout
+    file:
+      class: logging.handlers.RotatingFileHandler
+      level: INFO
+      formatter: standard
+      filename: great_expectations.log
+      maxBytes: 10485760  # 10MB
+      backupCount: 5
+  loggers:
+    great_expectations:
+      level: INFO
+      handlers:
+        - console
+        - file
+      propagate: no
